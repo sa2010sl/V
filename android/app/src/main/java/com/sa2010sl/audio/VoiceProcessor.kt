@@ -123,6 +123,17 @@ class VoiceProcessor(private val sampleRate: Int = 44100) {
         requestedPersona = persona.lowercase()
     }
 
+    /**
+     * Berapa sampel keluaran tertinggal dari masukan (0 untuk Neutral, karena suara asli
+     * dilewatkan apa adanya). Dipakai konversi file: buang sebanyak ini di awal, lalu
+     * dorong sebanyak ini sampel hening di akhir supaya ekor suara ikut keluar.
+     */
+    @Synchronized
+    fun outputLatency(): Int {
+        applyPersonaIfChanged()
+        return if (persona == null) 0 else latency
+    }
+
     /** Panggil jika orang yang berbicara berganti. */
     @Synchronized
     fun resetCalibration() {
